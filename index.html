@@ -302,11 +302,11 @@ html.dark{--nav:#1A2340;--navLine:#2C3760;--navHover:#26305A;--accent:#7477EE;--
 <header class="hero" style="padding:56px 0 60px">
 <div class="wrap" style="display:block">
  <h1 style="font-size:clamp(40px,6vw,60px)">Emma Mooney</h1>
- <p class="sub" style="margin-top:10px;font-size:20px">Data Manager · Business Intelligence & Microsoft Fabric</p>
+ <p class="sub" style="margin-top:10px;font-size:20px">Data Manager · Business Intelligence · Data Strategy & Leadership</p>
  <p style="margin:14px 0 0;color:#94A3B8;font-size:15px">Bristol, UK · <a href="mailto:Emma-mooney@hotmail.co.uk" style="color:#D0CAE1">Emma-mooney@hotmail.co.uk</a> · <a href="tel:07943218498" style="color:#D0CAE1">07943 218498</a> · <a href="https://www.linkedin.com/in/emma-o-mooney" target="_blank" rel="noopener" style="color:#D0CAE1">LinkedIn</a></p>
  <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px">
   <a class="btn" href="#projects">View portfolio</a>
-  <button class="btn ghost" onclick="window.print()">Print / save CV</button>
+  <a class="btn ghost" href="Emma_Mooney_CV_2026.pdf" download="Emma_Mooney_CV_2026.pdf">Download CV (PDF)</a>
  </div>
 </div>
 </header>
@@ -1801,6 +1801,11 @@ renderHighlights();
 REPORTS.forEach(r=>{ r.built = ['Every visual drawn with DAX SVG measures', ...r.built.filter(b=>!/DAX SVG/i.test(b))]; });
 $('cvSkills').innerHTML = SKILL_GROUPS.map(([n,items])=>`<div style="display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:15px"><b>${esc(n)}</b><span style="color:#334155">${items.map(esc).join(' · ')}</span></div>`).join('');
 route();
+/* Career timeline uses the same roles and bullets as the CV */
+const CV_ROLES=[{"t":"Data Manager","c":"Oxygen Finance","d":"Feb 2024 – Present","b":["Lead data and reporting across the company's three entities, managing a team of analysts while staying hands-on.","Own the data roadmap, working directly with the C-suite and senior stakeholders.","Lead the implementation of an end-to-end Microsoft Fabric solution, using a medallion architecture, to provide a self-service internal data platform with Copilot integration.","Develop and manage the KPI process for all three entities, supported by an interactive cloud platform that documents all reporting, metrics and pipelines.","Lead a Fabric data agent pilot with senior customer success managers, using AI metadata to allow plain English queries of financial data.","Develop and maintain the CRM pipeline end to end, from the daily CRM load through to client MRR, supporting the sales team's KPIs and financial reporting.","Automate social media marketing reports, removing manual design work so the marketing team can focus on insight and content."],"l":"Birmingham"},{"t":"Performance and Insights Analyst","c":"Emeria UK / FirstPort","d":"Aug 2022 – Jan 2024","b":["Ran centralised reporting for internal, compliance, finance and customer service teams.","Built and deployed customer service reporting end to end, replacing a manual process.","Designed and delivered reward scheme reporting for all sales managers, used in performance reviews with field teams.","Delivered BI reports that automated insights and drove cost-saving improvements, cutting the company's printing costs by £125k."],"l":"Worcester / remote"},{"t":"Business Intelligence Analyst","c":"Paragon Bank PLC","d":"May 2021 – Aug 2022","b":["Designed automated reporting in Power BI, SQL Server and Excel.","Produced month-end and strategic project reporting.","Analysed loan performance, customer behaviour and potential regulatory impacts.","Turned analysis into recommendations to improve operations."],"l":"Birmingham"},{"t":"Category Analyst","c":"HoE Co-op Food Society","d":"Jul 2020 – Aug 2021","b":["Analysed category, pricing, promotion and supplier performance across the society's food stores.","Supported a 35-store retail transformation programme with range, pricing and promotion analysis."],"l":"Coventry"},{"t":"Business Intelligence Analyst Intern","c":"HP Inc","d":"Jul 2018 – Jul 2019","b":[],"l":"Bracknell"}];
+function renderCvRoles(){ const el=document.getElementById('roleList'); if(!el) return; el.innerHTML=CV_ROLES.map(r=>`<div class="rolec"><div class="when"><b>${esc(r.d)}</b>${esc(r.l)}</div><div><h3>${esc(r.t)}</h3><div class="org">${esc(r.c)}</div>${r.b.length?`<ul>${r.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div></div>`).join(''); }
+renderCvRoles();
+window.addEventListener('hashchange',()=>setTimeout(renderCvRoles,0));
 </script>
 </body>
 </html>
