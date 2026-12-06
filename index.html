@@ -505,13 +505,13 @@ Always answer with these measures. Never sum or count model columns yourself.
 
 // ===== Data Team Pipeline Portal mock-up (structure of the real portal, anonymised content) =====
 const PORTAL = [
- {id:'fin', name:'SaaS product 1', blurb:'Financials pipelines: spend, rebates, revenue share and fees per client, plus a data agent.', status:'Live'},
- {id:'crm', name:'SaaS product 2', blurb:'HubSpot CRM pipeline behind client counts, renewals and sales calls. Moving into this layout.', status:'Moving to this layout'},
- {id:'saas', name:'SaaS product 2', blurb:'Subscriptions, sign-ups, Stripe billing, the app database and Google traffic.', status:'Live'}
+ {id:'fin', name:'SaaS P1', blurb:'Financials pipelines: spend, rebates, revenue share and fees per client, plus a data agent.', status:'Live'},
+ {id:'crm', name:'SaaS P2', blurb:'HubSpot CRM pipeline behind client counts, renewals and sales calls. Moving into this layout.', status:'Moving to this layout'},
+ {id:'saas', name:'SaaS P2', blurb:'Subscriptions, sign-ups, Stripe billing, the app database and Google traffic.', status:'Live'}
 ];
 const LAYERS = [['ingest','Bronze ingest'],['silver','Bronze → silver'],['gold','Silver → gold'],['model','Model & checks']];
 const WIKIS = {
- saas: { title:'SaaS product 2 pipeline wiki', model:'Gold semantic model', reports:['SaaS Daily Dashboard','SaaS Subscriptions Overview'],
+ saas: { title:'SaaS P2 pipeline wiki', model:'Gold semantic model', reports:['SaaS Daily Dashboard','SaaS Subscriptions Overview'],
   lines:{app:['Django app','#F7AC6F'],billing:['Stripe billing','#16428B'],google:['Google traffic','#74C099'],model:['Model','#8E7CC3']},
   nbs:[
    ['cj_django_bronze_v2','app','ingest','App database (Django)','bronze.django_* tables','Copy job landing the app database tables in bronze.'],
@@ -532,7 +532,7 @@ const WIKIS = {
    ['Free plan','Active free users','Free plan users who logged in within the last 60 days.','Active Free Users = CALCULATE ( [Free Users], dim_customer[days_since_login] <= 60 )'],
    ['Traffic','Average Google position','Average ranking position across all queries; lower is higher up the page.','Avg Position = AVERAGE ( google_traffic[position] )']],
   issues:[['P1','Model refresh alert goes to one inbox','Route failure alerts to the team channel so nobody misses them.'],['P2','Monthly Google load skips empty months','Add a calendar join so months with no data still appear.'],['P3','Retire v1 notebooks','Delete the old v1 notebooks once v2 has run cleanly for a month.']] },
- fin: { title:'SaaS product 1 pipeline wiki', model:'Financials model + data agent', reports:['Financials Dashboard'],
+ fin: { title:'SaaS P1 pipeline wiki', model:'Financials model + data agent', reports:['Financials Dashboard'],
   lines:{core:['Core platform','#16428B'],pay:['Payments','#F7AC6F'],client:['Client data','#74C099'],finapi:['Finance API','#4F42A5'],model:['Model','#8E7CC3']},
   nbs:[
    ['NB_ClientData_Bronze','client','ingest','Client data API','bronze.client_people','Calls the client data API and lands the response in bronze.'],
@@ -616,27 +616,27 @@ const FLOW_CRM = { key:'crm', aria:'CRM pipeline from HubSpot', bw:150, gx:30, f
  edges:[['l','f'],['f','k'],['k','s'],['s','g'],['g','e','fail'],['e','x']] };
 
 const PROJECTS = [
-  { tag:'Medallion pipeline · SaaS product 1', title:'SaaS product 1 CRM pipeline', summary:'Daily HubSpot load into Fabric, driven by a table list, with checks and email alerts.',
-    desc:'Brings SaaS product 1\u2019s CRM data from HubSpot into Fabric. Runs every morning. A Lookup reads the list of HubSpot tables and a ForEach copies each one into bronze, then a notebook checks the row counts. Silver and gold notebooks build the tables behind the CRM model, with liquid clustering on the bigger Delta tables. If anything fails, the team gets an email and the run is marked as failed.',
-    stack:['Daily scheduled run','Fabric pipelines','Lookup and ForEach copy','PySpark notebooks','Lakehouse','Liquid clustering','Outlook alerts'], flow:FLOW_CRM, demo:1, demoLabel:'SaaS P1 Clients & Renewals', feeds:'SaaS product 1 semantic model',
+  { tag:'Medallion pipeline · SaaS P1', title:'SaaS P1 CRM pipeline', summary:'Daily HubSpot load into Fabric, driven by a table list, with checks and email alerts.',
+    desc:'Brings SaaS P1\u2019s CRM data from HubSpot into Fabric. Runs every morning. A Lookup reads the list of HubSpot tables and a ForEach copies each one into bronze, then a notebook checks the row counts. Silver and gold notebooks build the tables behind the CRM model, with liquid clustering on the bigger Delta tables. If anything fails, the team gets an email and the run is marked as failed.',
+    stack:['Daily scheduled run','Fabric pipelines','Lookup and ForEach copy','PySpark notebooks','Lakehouse','Liquid clustering','Outlook alerts'], flow:FLOW_CRM, demo:1, demoLabel:'SaaS P1 Clients & Renewals', feeds:'SaaS P1 semantic model',
     layers:[['Bronze','bronze lakehouse','HubSpot companies, deals, calls and owners, copied in as they are. Daily loads pick up changed records; a weekly full load catches anything deleted.',['hubspot.companies','hubspot.deals','hubspot.calls','hubspot.owners']],
       ['Silver','silver lakehouse','Cleaned tables, one row per record. Companies get client status, customer-since and renewal dates; deals get stage, value and contract length; calls are moved to UK time.',['silver.companies','silver.deals','silver.calls','silver.owners']],
       ['Gold','gold.CRM','What the model reads: a month-end snapshot of clients for wins, losses and MRR, renewals due, and one row per call. Clustered on date and client.',['CRM.fact_client_month','CRM.fact_renewals','CRM.fact_calls','CRM.dim_rep']]],
     craft:'crm' },
-  { tag:'Semantic model · SaaS product 1', title:'SaaS product 1 semantic model', summary:'A Direct Lake CRM model: 88 business measures for everyone, plus hidden relative-period and SVG measures for the data team.',
+  { tag:'Semantic model · SaaS P1', title:'SaaS P1 semantic model', summary:'A Direct Lake CRM model: 88 business measures for everyone, plus hidden relative-period and SVG measures for the data team.',
     desc:'The semantic model behind the SaaS P1 Clients & Renewals and SaaS P1 Call Volumes reports. It sits in Direct Lake on the gold HubSpot tables (companies, deals, contacts, activities and month-end clients), with a few small imported tables for date selection. I built it as a star schema around a shared Calendar and Companies table, gave almost every measure a plain-English description, and kept each report page’s DAX SVG visuals in their own measure table. The wider business sees a clean set of 88 business measures; the relative-period, comparison and SVG measures are hidden and used by the data team for insight reporting.',
-    stack:['Direct Lake on gold','Star schema','DAX','Relative date periods','DAX SVG measure tables','Descriptions for Copilot'], model:true, demo:1, demoLabel:'SaaS P1 Clients & Renewals', from:'SaaS product 1 CRM pipeline' },
-  { tag:'Medallion pipeline · SaaS product 2', title:'SaaS product 2 pipeline', feeds:'SaaS product 2 semantic model', summary:'App, Stripe and Google data through bronze, silver and gold into one model, daily.',
-    desc:'Brings SaaS product 2\u2019s app, Stripe and Google data into Fabric. The workspace is set up as a Fabric task flow, so you can see each stage from data copy to reporting. A copy job brings the app database (PostgreSQL) into bronze, Stripe comes in through mirrored tables, and Google Search Console and GA4 come from an API. PySpark notebooks build the silver and gold tables for app activity, subscriptions, MRR, churn and web traffic. The model only refreshes if every branch has worked. If billing or the refresh fails, it sends an alert and stops.',
+    stack:['Direct Lake on gold','Star schema','DAX','Relative date periods','DAX SVG measure tables','Descriptions for Copilot'], model:true, demo:1, demoLabel:'SaaS P1 Clients & Renewals', from:'SaaS P1 CRM pipeline' },
+  { tag:'Medallion pipeline · SaaS P2', title:'SaaS P2 pipeline', feeds:'SaaS P2 semantic model', summary:'App, Stripe and Google data through bronze, silver and gold into one model, daily.',
+    desc:'Brings SaaS P2\u2019s app, Stripe and Google data into Fabric. The workspace is set up as a Fabric task flow, so you can see each stage from data copy to reporting. A copy job brings the app database (PostgreSQL) into bronze, Stripe comes in through mirrored tables, and Google Search Console and GA4 come from an API. PySpark notebooks build the silver and gold tables for app activity, subscriptions, MRR, churn and web traffic. The model only refreshes if every branch has worked. If billing or the refresh fails, it sends an alert and stops.',
     stack:['Fabric task flow','Daily scheduled run','Fabric copy jobs','Mirrored Stripe data','PySpark notebooks','Spark environment','Delta Lake','Google Search Console and GA4','Semantic model refresh','Failure alerts'], flow:FLOW_SAAS, demo:4, demoLabel:'SaaS P2 Daily Dashboard',
     taskflow:true,
     layers:[['Bronze','bronze lakehouse','Raw data, one schema per source. The copy job loads only changed app rows, Stripe tables come in as mirrored shortcuts, and API notebooks load Google data. The daily Google load redoes the last four days; the monthly one redoes last month and this month.',['app.*','stripe.StripeSubscription','google.gsc_daily_position','google.ga4_monthly']],
       ['Silver','silver lakehouse','Cleaned tables, still split by source. All app tables go through the same rules: expected columns, proper types, trimmed text, passwords and unneeded personal data removed, one row per key, and a note of where each row came from. Stripe gets a daily snapshot of subscriptions, customers and charges, so I can rebuild any month end. For Google, the latest load wins.',['app.users','stripe.subscription_month_end','stripe.invoice','google.monthly_kpis']],
       ['Gold','gold lakehouse','A mix of two kinds of table, read through Direct Lake. Business-ready tables are clean and aggregated, with ID fields hidden, so people can build their own reports: churn, new customers, reactivations, MRR after discounts, active subscribers, plans, the monthly customer movement figures (opening, new, reactivated, churn, closing), app activity and sign-ups. Alongside them sit the detailed tables the data team uses to build the more complex relative-period and comparison measures. The rules use UK time and one timestamp per run.',['gold.mrr','gold.churn','gold.kpi_interval','gold.plan']]],
     craft:'saas' },
-  { tag:'Semantic model · SaaS product 2', title:'SaaS product 2 semantic model', summary:'A Direct Lake model over the Stripe, app and Google gold tables, with Gold Metrics folders for the business.',
-    desc:'The semantic model behind the SaaS P2 Daily Dashboard and SaaS P2 Overview reports. It reads the gold tables the SaaS product 2 pipeline builds, for Stripe subscriptions and MRR, app sign-ups, alerts and usage, and Google traffic, through Direct Lake. Everything filters through one Calendar, with shared Plan, Company and Users dimensions. The wider business sees a short list of Gold Metrics; the period, comparison and SVG measures behind the reports are hidden and used by the data team.',
-    stack:['Direct Lake on gold','Shared Calendar and Plan','DAX','Gold Metrics folders','Period and momentum measures','DAX SVG measure tables'], model:2, demo:4, demoLabel:'SaaS P2 Daily Dashboard', from:'SaaS product 2 pipeline' },
+  { tag:'Semantic model · SaaS P2', title:'SaaS P2 semantic model', summary:'A Direct Lake model over the Stripe, app and Google gold tables, with Gold Metrics folders for the business.',
+    desc:'The semantic model behind the SaaS P2 Daily Dashboard and SaaS P2 Overview reports. It reads the gold tables the SaaS P2 pipeline builds, for Stripe subscriptions and MRR, app sign-ups, alerts and usage, and Google traffic, through Direct Lake. Everything filters through one Calendar, with shared Plan, Company and Users dimensions. The wider business sees a short list of Gold Metrics; the period, comparison and SVG measures behind the reports are hidden and used by the data team.',
+    stack:['Direct Lake on gold','Shared Calendar and Plan','DAX','Gold Metrics folders','Period and momentum measures','DAX SVG measure tables'], model:2, demo:4, demoLabel:'SaaS P2 Daily Dashboard', from:'SaaS P2 pipeline' },
   { tag:'Internal tool', title:'Pipeline portal', summary:'One place to find each pipeline\u2019s wiki: line maps, notebooks and metric definitions.',
     desc:'I built this so the team and the business could look things up without asking us. Each product has a wiki with the same layout: an overview, a tube map of the notebooks by source, a searchable list of what each notebook reads and writes, the metric definitions with their DAX, and a list of open issues. It runs off JSON files, so adding a product takes minutes.',
     stack:['HTML, CSS and JavaScript','SVG line maps','JSON-driven content','DAX definitions'], portal:true },
@@ -663,8 +663,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const $ = id => document.getElementById(id);
 
 // static renders
-const HL={'SaaS P1 Clients & Renewals':'Clients, MRR and renewals due.','KPI Waterfall':'C-suite scenario model for LGR.','Regional Market Report':'Self-serve supplier market packs.','SaaS product 2 pipeline':'App, Stripe and Google data through bronze, silver and gold, daily.',
- 'SaaS product 2 semantic model':'Direct Lake model over Stripe, app and Google gold tables, with Gold Metrics for the business.','Social report automation':'Claude builds social releases from BI.','Fabric data agent':'Plain-English answers from the data.'};
+const HL={'SaaS P1 Clients & Renewals':'Clients, MRR and renewals due.','KPI Waterfall':'C-suite scenario model for LGR.','Regional Market Report':'Self-serve supplier market packs.','SaaS P2 pipeline':'App, Stripe and Google data through bronze, silver and gold, daily.',
+ 'SaaS P2 semantic model':'Direct Lake model over Stripe, app and Google gold tables, with Gold Metrics for the business.','Social report automation':'Claude builds social releases from BI.','Fabric data agent':'Plain-English answers from the data.'};
 const hl=t=>{ const k=Object.keys(HL).find(k=>t.startsWith(k)); return k?HL[k]:t; };
 const SEC_ICONS={pipelines:'<path d="M4 6h6v4H4zM14 14h6v4h-6zM10 8h2a2 2 0 0 1 2 2v6"/>',reports:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',tools:'<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/>'};
 const SEC_BLURB={pipelines:'Medallion pipelines from HubSpot, an app database, Stripe and Google, through bronze, silver and gold into Direct Lake semantic models.',tools:'Specialised Fabric data agents primed for business questions, with Copilot on the same certified models.',reports:'Clickable Power BI reports with mock data, plus automated client market packs and social media releases.'};
@@ -719,14 +719,14 @@ const ptype = p => p.portal ? 'Internal tools' : (p.flow || /^Pipeline/.test(p.t
 const PT_ORDER = ['All','Data platform','Pipelines','Reports','Internal tools','AI & self-service'];
 let ptFilter = 'All';
 const SHORT = {
- 'SaaS product 1 CRM pipeline':'Daily load from HubSpot CRM into Fabric, with row checks and email alerts.',
- 'SaaS product 2 pipeline':'App, Stripe and Google data through bronze, silver and gold, daily.',
- 'SaaS product 2 semantic model':'Direct Lake model over Stripe, app and Google gold tables, with Gold Metrics for the business.',
+ 'SaaS P1 CRM pipeline':'Daily load from HubSpot CRM into Fabric, with row checks and email alerts.',
+ 'SaaS P2 pipeline':'App, Stripe and Google data through bronze, silver and gold, daily.',
+ 'SaaS P2 semantic model':'Direct Lake model over Stripe, app and Google gold tables, with Gold Metrics for the business.',
  'Pipeline portal':'Each pipeline\u2019s wiki in one place: line maps, notebooks and metrics.',
  'Fabric data agent':'Plain-English questions answered from the certified models.',
  'Social report automation':'Social releases built from BI data with Claude, not by hand in Canva.',
  'Client report automation':'Client market packs built by the report from a few choices, ready as a PDF.',
- 'SaaS product 1 semantic model':'Direct Lake CRM model: 88 business measures plus relative-period variants and SVG visuals.',
+ 'SaaS P1 semantic model':'Direct Lake CRM model: 88 business measures plus relative-period variants and SVG visuals.',
  'Building a Microsoft Fabric platform end to end':'A six-month build of a governed Fabric lakehouse that unified reporting for three entities.',
  'CRM pipeline: HubSpot to Fabric':'A daily metadata-driven HubSpot pipeline with load checks and failure alerts.',
  'SaaS product medallion pipeline':'App, Stripe and Google data through bronze, silver and gold into one semantic model.',
@@ -754,7 +754,7 @@ function thumbSvg(j){
     vals.slice(0,6).forEach((v,k)=>{ const bw=40, x=k*54+6, h=v*52; s+=`<rect x="${x}" y="${H-h}" width="${bw}" height="${h}" rx="3" fill="${k%2?'#8FA9D6':'#4A6A9B'}"/>`; }); }
   return s+'</svg>';
 }
-const MODEL_REPORTS={'SaaS product 1 semantic model':['SaaS P1 Clients & Renewals','SaaS P1 Call Volumes'],'SaaS product 2 semantic model':['SaaS P2 Daily Dashboard','SaaS P2 Overview']};
+const MODEL_REPORTS={'SaaS P1 semantic model':['SaaS P1 Clients & Renewals','SaaS P1 Call Volumes'],'SaaS P2 semantic model':['SaaS P2 Daily Dashboard','SaaS P2 Overview']};
 function renderProjects(){
   const sec=PSECTIONS.find(x=>x.id===window._sec)||null;
   $('ptypePills').style.display = sec?'':'none';
@@ -1776,9 +1776,9 @@ function renderReport(i){
 
 
 const WIKI = [
- { tab:'SaaS product 1', rows:[['Purpose','Feeds the financials dashboard and its data agent.'],['Source','Finance and client systems'],['Schedule','[Your schedule]'],['Bronze','Raw ingest'],['Silver','Cleaned and conformed'],['Gold','Curated financials model'],['Downstream','EP financials dashboard and Fabric data agent (pilot with senior CSMs)'],['If it fails','[Your steps]'],['Owner','Data team']] },
- { tab:'SaaS product 2', rows:[['Purpose','Brings HubSpot CRM data into Fabric to feed the CRM semantic model and reports.'],['Source','HubSpot CRM'],['Schedule','Daily orchestrated pipeline'],['Bronze','Notebook landing raw HubSpot extracts'],['Silver','Notebook cleaning and conforming the data'],['Gold','Lakehouse tables built by notebooks (replacing the former warehouse and stored procedures)'],['Downstream','CRM semantic model → Clients & Renewals and Call Volumes reports'],['If it fails','[Your steps: where to check run history, who to tell, how to rerun]'],['Owner','Data team']] },
- { tab:'SaaS product 2', rows:[['Purpose','Produces the Gold semantic model behind the SaaS product reporting.'],['Source','App database (Django), Stripe billing, Google Search Console and GA4'],['Schedule','[Your schedule]'],['Bronze','Raw ingest'],['Silver','Cleaned and conformed'],['Gold','Gold notebooks and semantic model in a dedicated medallion workspace'],['Downstream','SaaS Daily Dashboard and SaaS Subscriptions Overview'],['If it fails','[Your steps]'],['Owner','Data team']] }
+ { tab:'SaaS P1', rows:[['Purpose','Feeds the financials dashboard and its data agent.'],['Source','Finance and client systems'],['Schedule','[Your schedule]'],['Bronze','Raw ingest'],['Silver','Cleaned and conformed'],['Gold','Curated financials model'],['Downstream','EP financials dashboard and Fabric data agent (pilot with senior CSMs)'],['If it fails','[Your steps]'],['Owner','Data team']] },
+ { tab:'SaaS P2', rows:[['Purpose','Brings HubSpot CRM data into Fabric to feed the CRM semantic model and reports.'],['Source','HubSpot CRM'],['Schedule','Daily orchestrated pipeline'],['Bronze','Notebook landing raw HubSpot extracts'],['Silver','Notebook cleaning and conforming the data'],['Gold','Lakehouse tables built by notebooks (replacing the former warehouse and stored procedures)'],['Downstream','CRM semantic model → Clients & Renewals and Call Volumes reports'],['If it fails','[Your steps: where to check run history, who to tell, how to rerun]'],['Owner','Data team']] },
+ { tab:'SaaS P2', rows:[['Purpose','Produces the Gold semantic model behind the SaaS product reporting.'],['Source','App database (Django), Stripe billing, Google Search Console and GA4'],['Schedule','[Your schedule]'],['Bronze','Raw ingest'],['Silver','Cleaned and conformed'],['Gold','Gold notebooks and semantic model in a dedicated medallion workspace'],['Downstream','SaaS Daily Dashboard and SaaS Subscriptions Overview'],['If it fails','[Your steps]'],['Owner','Data team']] }
 ];
 let wikiTab = 0;
 function renderWiki(){
@@ -1789,8 +1789,8 @@ function renderWiki(){
 
 const RENAME = {
  'Building a Microsoft Fabric platform end to end':'Fabric data platform',
- 'CRM pipeline: HubSpot to Fabric':'SaaS product 1 CRM pipeline',
- 'SaaS product medallion pipeline':'SaaS product 2 pipeline',
+ 'CRM pipeline: HubSpot to Fabric':'SaaS P1 CRM pipeline',
+ 'SaaS product medallion pipeline':'SaaS P2 pipeline',
  'Data Team Pipeline Portal':'Pipeline portal',
  'Rolling out self-service analytics with Copilot':'Copilot rollout',
  'KPI waterfall scenario dashboard':'KPI Waterfall',
